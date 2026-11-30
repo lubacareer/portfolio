@@ -19,16 +19,11 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends libglu1-mesa libgtk-3-0 unzip xz-utils zip
 
-      - restore_cache:
-          keys:
-            - v1-flutter-sdk-{{ arch }}-3.47.2-d3b14c8769
       - run:
           name: Set up pinned Flutter SDK
           command: |
             flutter_dir="$HOME/flutter"
-            if [ ! -d "$flutter_dir/.git" ]; then
-              git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$flutter_dir"
-            fi
+            git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$flutter_dir"
             if [ "$(git -C "$flutter_dir" rev-parse HEAD)" != "$FLUTTER_REVISION" ]; then
               echo "Flutter checkout does not match $FLUTTER_REVISION" >&2
               exit 1
@@ -36,21 +31,10 @@ jobs:
             echo 'export PATH="$HOME/flutter/bin:$PATH"' >> "$BASH_ENV"
             "$flutter_dir/bin/flutter" --version
             "$flutter_dir/bin/flutter" precache --web --linux
-      - save_cache:
-          key: v1-flutter-sdk-{{ arch }}-3.47.2-d3b14c8769
-          paths:
-            - ~/flutter
 
-      - restore_cache:
-          keys:
-            - v1-flutter-pub-{{ arch }}-3.47.2-{{ checksum "pubspec.lock" }}
       - run:
           name: Install locked dependencies
           command: flutter pub get --enforce-lockfile
-      - save_cache:
-          key: v1-flutter-pub-{{ arch }}-3.47.2-{{ checksum "pubspec.lock" }}
-          paths:
-            - ~/.pub-cache
 
       - run:
           name: Analyze Dart code
