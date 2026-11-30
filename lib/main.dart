@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'arcade.dart';
 import 'github_repositories.dart';
 import 'project_media.dart';
 import 'youtube_player.dart';
@@ -210,6 +211,15 @@ class PortfolioHome extends StatelessWidget {
         label: _localized(language, english: 'Projects', hebrew: 'פרויקטים'),
         icon: Icons.grid_view_rounded,
         onPressed: openProjects,
+      ),
+      _OrbitNavigationItem(
+        label: _localized(language, english: 'Games', hebrew: 'משחקים'),
+        icon: Icons.sports_esports_outlined,
+        onPressed: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => ArcadePage(isHebrew: language.isHebrew),
+          ),
+        ),
       ),
       for (final section in _longSections)
         _OrbitNavigationItem(
@@ -1557,15 +1567,15 @@ class PortfolioProject {
 const _githubProjects = <PortfolioProject>[
   PortfolioProject(
     owner: 'lubacareer',
-    name: 'ExitViolet',
+    name: 'mymario',
     description: LocalizedString(
       english:
-          'Browser-first isometric psychological thriller prototype built with Phaser, TypeScript, and Vite. It presents a playable vertical slice with a DOM menu overlay, opening video, exploration, scene blockers, interactive hotspots, and Playwright smoke coverage.',
+          'Orbit Arcade brings together Bellwind Post, a sky-island platformer, and Aphelion Run, a space racer. Both browser games support keyboard and touch.',
       hebrew:
-          'אב-טיפוס למשחק מתח פסיכולוגי איזומטרי בדפדפן, שנבנה עם Phaser, TypeScript ו-Vite. כולל חתך משחקי עם תפריט DOM, סרטון פתיחה, חקירה, חסימות סצנה, נקודות אינטראקציה וכיסוי smoke tests ב-Playwright.',
+          'Orbit Arcade כולל שני משחקי דפדפן: Bellwind Post, משחק פלטפורמה באיים מעופפים, ו־Aphelion Run, מרוץ בחלל. אפשר לשחק בשניהם במקלדת או במגע.',
     ),
     programmingLanguage: 'TypeScript',
-    githubUrl: 'https://github.com/lubacareer/ExitViolet',
+    githubUrl: 'https://github.com/lubacareer/mymario',
   ),
   PortfolioProject(
     owner: 'lubacareer',
@@ -1593,26 +1603,24 @@ const _githubProjects = <PortfolioProject>[
   ),
   PortfolioProject(
     owner: 'lubacareer',
-    name: 'ast2',
+    name: 'arcade1',
     description: LocalizedString(
-      english: 'All-in-one Astrology app',
-      hebrew: 'אפליקציית אסטרולוגיה כוללת במקום אחד',
+      english:
+          'Space Pong: First Contact is an offline Android game with a Pong campaign and local two-player matches.',
+      hebrew:
+          'Space Pong: First Contact הוא משחק פונג לאנדרואיד שפועל ללא חיבור לאינטרנט, עם קמפיין לשחקן יחיד ומשחק מקומי לשניים.',
     ),
-    programmingLanguage: 'Dart',
-    githubUrl: 'https://github.com/lubacareer/ast2',
+    programmingLanguage: 'Kotlin',
+    githubUrl: 'https://github.com/lubacareer/arcade1',
   ),
   PortfolioProject(
     owner: 'lubacareer',
-    name: 'Mazilon',
+    name: 'idlecity',
     description: LocalizedString(
-      english:
-          'Mezilon is a Flutter-based mobile application designed to provide mental health support and personal planning tools.',
-      hebrew:
-          'מזילון היא אפליקציית Flutter למובייל שמיועדת לתמיכה בבריאות הנפש ולכלי תכנון אישי.',
+      english: 'Idle City is an incremental city-building game for Android.',
+      hebrew: 'Idle City הוא משחק לאנדרואיד שבו בונים ומפתחים עיר בהדרגה.',
     ),
-    programmingLanguage: 'Dart',
-    githubUrl: 'https://github.com/lubacareer/Mazilon',
-    isFork: true,
+    githubUrl: 'https://github.com/lubacareer/idlecity',
   ),
   PortfolioProject(
     owner: 'lubacareer',
@@ -1649,6 +1657,54 @@ const _githubProjects = <PortfolioProject>[
     ),
     programmingLanguage: 'C',
     githubUrl: 'https://github.com/lubacareer/ccomp',
+  ),
+  PortfolioProject(
+    owner: 'lubacareer',
+    name: 'PCBGit',
+    description: LocalizedString(
+      english:
+          'A command-line tool for reviewing hardware changes in Git, comparing KiCad schematics and PCB layouts, and running manufacturing checks.',
+      hebrew:
+          'כלי שורת פקודה לסקירת שינויי חומרה ב־Git, להשוואת סכמות ופריסות מעגלים מודפסים ב־KiCad ולביצוע בדיקות ייצור.',
+    ),
+    programmingLanguage: 'Python',
+    githubUrl: 'https://github.com/lubacareer/PCBGit',
+  ),
+  PortfolioProject(
+    owner: 'lubacareer',
+    name: 'railsforlocalfirst',
+    description: LocalizedString(
+      english:
+          'A sync engine for local-first applications with encrypted data envelopes and deterministic offline schema migrations for SQLite and PostgreSQL.',
+      hebrew:
+          'מנוע סנכרון ליישומים ששומרים נתונים מקומית, עם הצפנת נתונים והעברות סכימה דטרמיניסטיות ללא חיבור לרשת ב־SQLite וב־PostgreSQL.',
+    ),
+    programmingLanguage: 'TypeScript',
+    githubUrl: 'https://github.com/lubacareer/railsforlocalfirst',
+  ),
+  PortfolioProject(
+    owner: 'lubacareer',
+    name: 'sophiabarbelo',
+    description: LocalizedString(
+      english:
+          'Sophia’s Mirror explores factual claims, rhetoric, and possible symbolic meanings in text and public articles.',
+      hebrew:
+          'Sophia’s Mirror בוחן טענות עובדתיות, רטוריקה ומשמעויות סמליות אפשריות בטקסטים ובמאמרים פומביים.',
+    ),
+    programmingLanguage: 'JavaScript',
+    githubUrl: 'https://github.com/lubacareer/sophiabarbelo',
+  ),
+  PortfolioProject(
+    owner: 'lubacareer',
+    name: 'tarot',
+    description: LocalizedString(
+      english:
+          'Arcana Observatory is a tarot reading and study app for Android and Windows with illustrated decks and interactive spreads.',
+      hebrew:
+          'Arcana Observatory היא אפליקציה לקריאה וללימוד טארוט ב־Android וב־Windows, עם חפיסות מאוירות ופריסות אינטראקטיביות.',
+    ),
+    programmingLanguage: 'Dart',
+    githubUrl: 'https://github.com/lubacareer/tarot',
   ),
   PortfolioProject(
     owner: 'lubani',
@@ -1883,8 +1939,9 @@ const _githubProjects = <PortfolioProject>[
     name: 'nasaCLPS-releases',
     description: LocalizedString(
       english:
-          'A planned public distribution repository for Trend Detective desktop downloads.',
-      hebrew: 'מאגר ציבורי מתוכנן להפצת Trend Detective למחשבים.',
+          'The public releases repository for Trend Detective desktop installers, update manifests, and release notes.',
+      hebrew:
+          'מאגר הגרסאות הציבורי של Trend Detective, המיועד למתקינים לשולחן העבודה, למניפסטים של עדכונים ולהערות גרסה.',
     ),
     githubUrl: 'https://github.com/lubacareer/nasaCLPS-releases',
   ),

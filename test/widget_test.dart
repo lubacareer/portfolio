@@ -168,7 +168,7 @@ void main() {
     expect(find.text('Loading repositories...'), findsNWidgets(2));
 
     career.complete([
-      repository('lubacareer', 'ExitViolet', description: 'API description'),
+      repository('lubacareer', 'spritebury', description: 'API description'),
       repository(
         'lubacareer',
         'NewProject',
@@ -180,10 +180,7 @@ void main() {
     expect(find.text('NewProject'), findsOneWidget);
     expect(find.text('A new public project'), findsOneWidget);
     expect(find.text('Loading repositories...'), findsOneWidget);
-    expect(
-      find.textContaining('Browser-first isometric psychological thriller'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('A virtual city web game'), findsOneWidget);
 
     academic.complete([repository('lubani', 'AcademicFork', fork: true)]);
     await tester.pumpAndSettle();
@@ -191,6 +188,33 @@ void main() {
     expect(find.text('AcademicFork'), findsOneWidget);
     expect(find.text('lubani - Fork'), findsOneWidget);
     expect(find.text('Public GitHub repository.'), findsOneWidget);
+  });
+
+  testWidgets('Opening Projects again refreshes the public repository list', (
+    tester,
+  ) async {
+    var careerLoads = 0;
+    await pumpPortfolio(
+      tester,
+      loadRepositories: (owner) async {
+        if (owner == 'lubani') return [];
+        final name = ++careerLoads == 1 ? 'OldProject' : 'NewProject';
+        return [repository(owner, name)];
+      },
+    );
+
+    await tester.tap(find.text('Projects'));
+    await tester.pumpAndSettle();
+    expect(find.text('OldProject'), findsOneWidget);
+    expect(find.text('NewProject'), findsNothing);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Projects'));
+    await tester.pumpAndSettle();
+    expect(careerLoads, 2);
+    expect(find.text('OldProject'), findsNothing);
+    expect(find.text('NewProject'), findsOneWidget);
   });
 
   testWidgets('A failed account shows its saved projects and can retry', (
