@@ -74,34 +74,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('native Play opens the direct game URLs', (tester) async {
-    const channel = MethodChannel('plugins.flutter.io/url_launcher');
-    final messenger = tester.binding.defaultBinaryMessenger;
-    final launches = <String>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'launch');
-      expect(call.arguments['useWebView'], isFalse);
-      launches.add(call.arguments['url'] as String);
-      return launches.length == 1;
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  for (final throwsOnFailure in [false, true]) {
+    final failure = throwsOnFailure
+        ? 'throws PlatformException'
+        : 'returns false';
+    testWidgets('native Play reports failure when launch $failure', (
+      tester,
+    ) async {
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final launches = <String>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'launch');
+        expect(call.arguments['useWebView'], isFalse);
+        launches.add(call.arguments['url'] as String);
+        if (launches.length == 1) return true;
+        if (throwsOnFailure) throw PlatformException(code: 'LAUNCH_ERROR');
+        return false;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    await tester.pumpWidget(const PortfolioApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Games'));
-    await tester.pumpAndSettle();
-    for (final title in ['Bellwind Post', 'Aphelion Run']) {
-      final play = find.text('Play $title');
-      await tester.ensureVisible(play);
-      await tester.tap(play);
+      await tester.pumpWidget(const PortfolioApp());
       await tester.pumpAndSettle();
-    }
+      await tester.tap(find.text('Games'));
+      await tester.pumpAndSettle();
+      final bellwind = find.text('Play Bellwind Post');
+      await tester.ensureVisible(bellwind);
+      await tester.tap(bellwind);
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
 
-    expect(launches, [
-      'https://lubacareer.github.io/mymario/games/bellwind-post/',
-      'https://lubacareer.github.io/mymario/games/aphelion-run/',
-    ]);
-    expect(find.text('Orbit Arcade'), findsOneWidget);
-    expect(find.text('Could not open Aphelion Run.'), findsOneWidget);
-  }, skip: kIsWeb);
+      final aphelion = find.text('Play Aphelion Run');
+      await tester.ensureVisible(aphelion);
+      await tester.tap(aphelion);
+      await tester.pumpAndSettle();
+
+      expect(launches, [
+        'https://lubacareer.github.io/mymario/games/bellwind-post/',
+        'https://lubacareer.github.io/mymario/games/aphelion-run/',
+      ]);
+      expect(find.text('Orbit Arcade'), findsOneWidget);
+      expect(find.text('Could not open Aphelion Run.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }, skip: kIsWeb);
+  }
 }
