@@ -1,0 +1,52 @@
+version: 2.1
+
+jobs:
+  flutter_web:
+    docker:
+      # cimg/base:2026.11-22.04
+      - image: cimg/base@sha256:65568912b6b5640f6b01f4032f5f5f5138c8633189de1cd1f1c665c91605b3f3
+    resource_class: medium
+    environment:
+      FLUTTER_VERSION: "3.47.2"
+      FLUTTER_REVISION: d3b14c876900e553bc736ca19295fc09e3853e8e
+      FLUTTER_SUPPRESS_ANALYTICS: "true"
+    steps:
+      - checkout
+
+      - run:
+          name: Install Linux dependencies
+          command: |
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libglu1-mesa libgtk-3-0 unzip xz-utils zip
+
+      - run:
+          name: Set up pinned Flutter SDK
+          command: |
+            flutter_dir="$HOME/flutter"
+            git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$flutter_dir"
+            if [ "$(git -C "$flutter_dir" rev-parse HEAD)" != "$FLUTTER_REVISION" ]; then
+              echo "Flutter checkout does not match $FLUTTER_REVISION" >&2
+              exit 1
+            fi
+            echo 'export PATH="$HOME/flutter/bin:$PATH"' >> "$BASH_ENV"
+            "$flutter_dir/bin/flutter" --version
+            "$flutter_dir/bin/flutter" precache --web --linux
+
+      - run:
+          name: Install locked dependencies
+          command: flutter pub get --enforce-lockfile
+
+      - run:
+          name: Analyze Dart code
+          command: flutter analyze --no-pub
+      - run:
+          name: Run Flutter tests
+          command: flutter test --no-pub
+      - run:
+          name: Build release website
+          command: flutter build web --release --no-pub --base-href /
+
+workflows:
+  portfolio_ci:
+    jobs:
+      - flutter_web
